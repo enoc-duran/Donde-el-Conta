@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Login | Punto Frío Donde el Conta</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #203a43;
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+form {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 300px;
+}
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+}
+button {
+  background: #27ae60;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.error {
+  color: red;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>🔐 Acceso Admin</h2>
+
+  <input id="user" placeholder="Usuario">
+  <input id="pass" type="password" placeholder="Contraseña">
+
+  <button onclick="login()">Entrar</button>
+
+  <a href="olvido.html">¿Olvidaste tu contraseña?</a>
+</div>
+
+<script>
+// credenciales por defecto (solo la primera vez)
+if (!localStorage.getItem("usuario")) {
+  localStorage.setItem("usuario", "admin");
+  localStorage.setItem("password", "elconta");
+}
+
+function login() {
+  const u = document.getElementById("user").value;
+  const p = document.getElementById("pass").value;
+
+  const userLS = localStorage.getItem("usuario");
+  const passLS = localStorage.getItem("password");
+
+  if (u === userLS && p === passLS) {
+    localStorage.setItem("auth", "true");
+    window.location.href = "admin.html";
+  } else {
+    alert("Usuario o contraseña incorrectos");
+  }
+}
+</script>
+
+</body>
+</html>

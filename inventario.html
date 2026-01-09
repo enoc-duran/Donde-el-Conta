@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inventario | Punto Frío Donde el Conta</title>
+
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+button {
+  padding: 10px;
+  margin: 5px 0;
+  width: 100%;
+  border: none;
+  background: #27ae60;
+  color: white;
+  cursor: pointer;
+}
+
+.back {
+  background: #203a43;
+}
+
+form {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+}
+
+table {
+  width: 100%;
+  background: white;
+  border-radius: 10px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.delete {
+  background: red;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+if (localStorage.getItem("auth") !== "true") {
+  window.location.href = "login.html";
+}
+</script>
+
+<h1>📊 Inventario de Ventas</h1>
+
+<button class="back" onclick="volverAdmin()">⬅ Volver al Admin</button>
+
+<form id="ventaForm">
+  <input type="date" id="fecha" required>
+  <input type="text" id="producto" placeholder="Producto vendido" required>
+  <input type="number" id="cantidad" placeholder="Cantidad" required>
+  <input type="number" id="precio" placeholder="Precio unitario" required>
+  <button>Agregar venta</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fecha</th>
+      <th>Producto</th>
+      <th>Cantidad</th>
+      <th>Precio</th>
+      <th>Total</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody id="tablaVentas"></tbody>
+</table>
+
+<script>
+let ventas = JSON.parse(localStorage.getItem("ventas")) || [];
+const tabla = document.getElementById("tablaVentas");
+
+function renderVentas() {
+  tabla.innerHTML = "";
+  ventas.forEach((v, i) => {
+    tabla.innerHTML += `
+      <tr>
+        <td>${v.fecha}</td>
+        <td>${v.producto}</td>
+        <td>${v.cantidad}</td>
+        <td>$${v.precio}</td>
+        <td><strong>$${v.total}</strong></td>
+        <td>
+          <button onclick="editarVenta(${i})">✏️</button>
+          <button class="delete" onclick="eliminarVenta(${i})">❌</button>
+        </td>
+      </tr>
+    `;
+  });
+  localStorage.setItem("ventas", JSON.stringify(ventas));
+}
+
+document.getElementById("ventaForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const fecha = document.getElementById("fecha").value;
+  const producto = document.getElementById("producto").value;
+  const cantidad = Number(document.getElementById("cantidad").value);
+  const precio = Number(document.getElementById("precio").value);
+
+  ventas.push({
+    fecha,
+    producto,
+    cantidad,
+    precio,
+    total: cantidad * precio
+  });
+
+  renderVentas();
+  e.target.reset();
+});
+
+function eliminarVenta(i) {
+  ventas.splice(i, 1);
+  renderVentas();
+}
+
+function editarVenta(i) {
+  const v = ventas[i];
+  document.getElementById("fecha").value = v.fecha;
+  document.getElementById("producto").value = v.producto;
+  document.getElementById("cantidad").value = v.cantidad;
+  document.getElementById("precio").value = v.precio;
+
+  ventas.splice(i, 1);
+  renderVentas();
+}
+
+function volverAdmin() {
+  window.location.href = "admin.html";
+}
+
+renderVentas();
+</script>
+
+</body>
+</html>
